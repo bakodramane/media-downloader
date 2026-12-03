@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# App runtime data & downloaded media
+data/
+downloads/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

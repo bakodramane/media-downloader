@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamFetch — Video &amp; Audio Downloader</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </div>
+        <div>
+          <h1>StreamFetch</h1>
+          <p class="subtitle">YouTube · TikTok · Facebook · Instagram · 1,000+ sites</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="status-ffmpeg" class="status-pill" title="FFmpeg engine status">
+          <span class="dot"></span>
+          <span>FFmpeg…</span>
+        </div>
+        <div id="status-ytdlp" class="status-pill muted" title="Installed yt-dlp version">
+          yt-dlp…
+        </div>
+        <button id="btn-open-folder" class="btn btn-ghost" title="Open Downloads Folder">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Folder</span>
+        </button>
+        <button id="btn-settings" class="btn btn-ghost" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+        <button id="btn-theme" class="btn btn-icon" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Input Panel -->
+      <section class="card input-card">
+        <div class="input-tabs">
+          <button class="tab-btn active" data-tab="single">Single URL / Playlist</button>
+          <button class="tab-btn" data-tab="batch">Batch URLs</button>
+        </div>
+
+        <!-- Single URL Tab -->
+        <div id="tab-single" class="tab-panel active">
+          <form id="inspect-form" class="url-bar">
+            <div class="url-input-wrap">
+              <input
+                id="url-input"
+                type="url"
+                placeholder="Paste a YouTube, TikTok, Facebook, Instagram, or X link..."
+                autocomplete="off"
+                required
+              />
+              <button type="button" id="btn-paste" class="btn-inline" title="Paste from clipboard">Paste</button>
+            </div>
+            <button type="submit" id="btn-inspect" class="btn btn-primary">
+              <span class="btn-label">Inspect</span>
+              <span class="spinner hidden"></span>
+            </button>
+            <button type="button" id="btn-quick-dl" class="btn btn-secondary" title="Download immediately using your default settings">
+              Quick Download
+            </button>
+          </form>
+          <div class="hint-row">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="allow-playlist" checked />
+              <span>Detect playlists</span>
+            </label>
+            <span class="hint-sep">·</span>
+            <span class="hint-text">Supports MP4, MKV, WebM, MP3, M4A, Opus, FLAC &amp; WAV</span>
+          </div>
+        </div>
+
+        <!-- Batch URLs Tab -->
+        <div id="tab-batch" class="tab-panel">
+          <textarea
+            id="batch-urls"
+            rows="4"
+            placeholder="Paste one media URL per line (YouTube, TikTok, Facebook, etc.)..."
+          ></textarea>
+          <div class="batch-controls">
+            <div class="segmented" id="batch-mode-toggle">
+              <button type="button" class="seg-btn active" data-mode="video">Video</button>
+              <button type="button" class="seg-btn" data-mode="audio">Audio</button>
+            </div>
+            <select id="batch-quality">
+              <option value="best">Best Video Quality</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1080" selected>1080p (Full HD)</option>
+              <option value="720">720p (HD)</option>
+              <option value="480">480p (SD)</option>
+            </select>
+            <select id="batch-format">
+              <option value="mp4">MP4</option>
+              <option value="mkv">MKV</option>
+              <option value="webm">WebM</option>
+            </select>
+            <button type="button" id="btn-batch-download" class="btn btn-primary">
+              Download All
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview & Format Picker Card (hidden until inspected) -->
+      <section id="preview-card" class="card preview-card hidden">
+        <div class="preview-header">
+          <div class="preview-thumb-wrap">
+            <img id="preview-thumb" src="" alt="Media thumbnail" />
+            <span id="preview-duration" class="duration-badge hidden"></span>
+          </div>
+          <div class="preview-meta">
+            <div class="meta-badges">
+              <span id="preview-platform" class="badge badge-platform">YouTube</span>
+              <span id="preview-playlist-badge" class="badge badge-accent hidden">Playlist</span>
+            </div>
+            <h2 id="preview-title">Media Title</h2>
+            <p id="preview-uploader" class="uploader-text"></p>
+          </div>
+          <button id="btn-close-preview" class="btn btn-icon" title="Dismiss preview" aria-label="Close">✕</button>
+        </div>
+
+        <!-- Playlist selector -->
+        <div id="playlist-section" class="playlist-section hidden">
+          <div class="playlist-toolbar">
+            <span id="playlist-summary">0 items</span>
+            <div class="playlist-actions">
+              <button type="button" id="btn-pl-all" class="btn-link">Select all</button>
+              <button type="button" id="btn-pl-none" class="btn-link">Clear</button>
+            </div>
+          </div>
+          <div id="playlist-items" class="playlist-items"></div>
+        </div>
+
+        <!-- Download Options -->
+        <div class="options-grid">
+          <div class="option-group">
+            <label>Media Type</label>
+            <div class="segmented" id="preview-mode-toggle">
+              <button type="button" class="seg-btn active" data-mode="video">Video</button>
+              <button type="button" class="seg-btn" data-mode="audio">Audio Only</button>
+            </div>
+          </div>
+
+          <div class="option-group" id="video-quality-group">
+            <label for="preview-video-quality">Resolution</label>
+            <select id="preview-video-quality"></select>
+          </div>
+
+          <div class="option-group" id="video-format-group">
+            <label for="preview-video-format">Container</label>
+            <select id="preview-video-format">
+              <option value="mp4">MP4 (Most compatible)</option>
+              <option value="mkv">MKV</option>
+              <option value="webm">WebM</option>
+            </select>
+          </div>
+
+          <div class="option-group hidden" id="audio-preset-group">
+            <label for="preview-audio-preset">Audio Format &amp; Bitrate</label>
+            <select id="preview-audio-preset"></select>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Options -->
+        <details class="advanced-box">
+          <summary>Advanced options (clip trimming, subtitles, metadata)</summary>
+          <div class="advanced-grid">
+            <div class="option-group">
+              <label for="opt-start-time">Trim Start (MM:SS)</label>
+              <input id="opt-start-time" type="text" placeholder="e.g. 00:15" />
+            </div>
+            <div class="option-group">
+              <label for="opt-end-time">Trim End (MM:SS)</label>
+              <input id="opt-end-time" type="text" placeholder="e.g. 01:45" />
+            </div>
+            <div class="option-group">
+              <label class="checkbox-inline" style="margin-top: 22px;">
+                <input type="checkbox" id="opt-subtitles" />
+                <span>Download subtitles</span>
+              </label>
+            </div>
+            <div class="option-group">
+              <label for="opt-sub-lang">Subtitle Language</label>
+              <select id="opt-sub-lang">
+                <option value="en">en</option>
+              </select>
+            </div>
+            <div class="option-group">
+              <label class="checkbox-inline" style="margin-top: 8px;">
+                <input type="checkbox" id="opt-metadata" checked />
+                <span>Embed title &amp; metadata</span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="preview-footer">
+          <button id="btn-start-download" class="btn btn-primary btn-lg">
+            Download Video
+          </button>
+        </div>
+      </section>
+
+      <!-- Queue & History -->
+      <section class="card queue-card">
+        <div class="queue-header">
+          <div>
+            <h2>Downloads</h2>
+            <p id="queue-subtitle" class="subtitle-sm">0 active · 0 total</p>
+          </div>
+          <div class="queue-controls">
+            <div class="filter-pills" id="queue-filters">
+              <button class="filter-pill active" data-filter="all">All</button>
+              <button class="filter-pill" data-filter="active">Active</button>
+              <button class="filter-pill" data-filter="completed">Completed</button>
+              <button class="filter-pill" data-filter="failed">Failed</button>
+            </div>
+            <button id="btn-clear-finished" class="btn btn-ghost btn-sm">Clear Finished</button>
+          </div>
+        </div>
+
+        <div id="queue-list" class="queue-list">
+          <div class="empty-state">
+            <div class="empty-icon">↓</div>
+            <p>No downloads yet</p>
+            <span>Paste a link above to inspect formats or start downloading immediately.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="btn-close-settings" class="btn btn-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="option-group">
+          <label for="set-output-dir">Download Folder</label>
+          <input id="set-output-dir" type="text" required />
+        </div>
+
+        <div class="settings-row">
+          <div class="option-group">
+            <label for="set-concurrent">Concurrent Downloads (1–5)</label>
+            <input id="set-concurrent" type="number" min="1" max="5" required />
+          </div>
+          <div class="option-group">
+            <label for="set-default-mode">Quick Download Mode</label>
+            <select id="set-default-mode">
+              <option value="video">Video</option>
+              <option value="audio">Audio Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div class="option-group">
+            <label for="set-video-quality">Default Video Quality</label>
+            <select id="set-video-quality">
+              <option value="best">Best Available</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label for="set-video-format">Default Video Format</label>
+            <select id="set-video-format">
+              <option value="mp4">MP4</option>
+              <option value="mkv">MKV</option>
+              <option value="webm">WebM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div class="option-group">
+            <label for="set-audio-format">Default Audio Format</label>
+            <select id="set-audio-format">
+              <option value="mp3">MP3</option>
+              <option value="m4a">M4A</option>
+              <option value="opus">Opus</option>
+              <option value="flac">FLAC</option>
+              <option value="wav">WAV</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label for="set-audio-quality">Default Audio Bitrate</label>
+            <select id="set-audio-quality">
+              <option value="320">320 kbps</option>
+              <option value="192">192 kbps</option>
+              <option value="128">128 kbps</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label for="set-cookies">Browser Cookies (for login-gated Facebook / Instagram / age-restricted videos)</label>
+          <select id="set-cookies">
+            <option value="">None (Public media only)</option>
+            <option value="chrome">Google Chrome</option>
+            <option value="edge">Microsoft Edge</option>
+            <option value="firefox">Mozilla Firefox</option>
+            <option value="brave">Brave</option>
+            <option value="opera">Opera</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="set-template">Filename Template</label>
+          <input id="set-template" type="text" required />
+        </div>
+
+        <div class="updater-box">
+          <div>
+            <strong>Extractor Engine (yt-dlp)</strong>
+            <p class="subtitle-sm">Keep yt-dlp updated if YouTube, TikTok, or Facebook change their video player.</p>
+          </div>
+          <button type="button" id="btn-update-ytdlp" class="btn btn-secondary btn-sm">Update yt-dlp</button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-settings" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
