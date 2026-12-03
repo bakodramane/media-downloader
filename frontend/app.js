@@ -2,6 +2,7 @@
   "use strict";
 
   const state = {
+    status: null,
     settings: null,
     inspected: null,
     previewMode: "video",
@@ -81,6 +82,7 @@
   async function loadStatus() {
     try {
       const status = await apiFetch("/api/status");
+      state.status = status;
       const ff = $("#status-ffmpeg");
       ff.classList.remove("ok", "err");
       if (status.ffmpeg_available) {
@@ -90,7 +92,7 @@
         ff.classList.add("err");
         ff.innerHTML = `<span class="dot"></span><span>FFmpeg Missing</span>`;
       }
-      $("#status-ytdlp").textContent = `yt-dlp ${status.yt_dlp_version}`;
+      $("#status-ytdlp").textContent = `yt-dlp ${status.yt_dlp_version}${status.portable_mode ? " · Portable" : ""}`;
     } catch (err) {
       showToast(`Status error: ${err.message}`, "error");
     }
@@ -104,8 +106,9 @@
     }
   }
 
-  function openSettingsModal() {
+  async function openSettingsModal() {
     if (!state.settings) return;
+    await loadStatus();
     $("#set-output-dir").value = state.settings.output_dir || "";
     $("#set-concurrent").value = state.settings.max_concurrent ?? 2;
     $("#set-default-mode").value = state.settings.default_mode || "video";
@@ -115,6 +118,22 @@
     $("#set-audio-quality").value = state.settings.default_audio_quality || "192";
     $("#set-cookies").value = state.settings.cookies_from_browser || "";
     $("#set-template").value = state.settings.filename_template || "%(title)s [%(id)s].%(ext)s";
+
+    const autostartBox = $("#autostart-box");
+    if (state.status?.autostart_supported) {
+      autostartBox.classList.remove("hidden");
+      $("#set-autostart").checked = Boolean(state.status.autostart_enabled);
+    } else {
+      autostartBox.classList.add("hidden");
+    }
+
+    if (state.status?.portable_mode) {
+      $("#updater-desc").textContent = `Standalone portable edition (yt-dlp ${state.status.yt_dlp_version}).`;
+      $("#btn-update-ytdlp").classList.add("hidden");
+    } else {
+      $("#btn-update-ytdlp").classList.remove("hidden");
+    }
+
     $("#settings-modal").classList.remove("hidden");
   }
 
@@ -662,6 +681,21 @@
         closeSettingsModal();
         showToast("Settings saved.", "success");
       } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    $("#set-autostart").addEventListener("change", async (ev) => {
+      const enabled = ev.target.checked;
+      try {
+        const res = await apiFetch("/api/autostart", {
+          method: "POST",
+          body: JSON.stringify({ enabled }),
+        });
+        if (state.status) state.status.autostart_enabled = res.autostart_enabled;
+        showToast(res.message, "success");
+      } catch (err) {
+        ev.target.checked = !enabled;
         showToast(err.message, "error");
       }
     });

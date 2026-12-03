@@ -3,5 +3,7 @@ uvicorn>=0.32.0
 yt-dlp>=2025.1.15
 pydantic>=2.9.0
 imageio-ffmpeg>=0.5.1
+pystray>=0.19.5
+pillow>=10.0.0
 pytest>=8.3.0
 httpx>=0.27.0

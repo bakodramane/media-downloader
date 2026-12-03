@@ -338,10 +338,21 @@
           <input id="set-template" type="text" required />
         </div>
 
+        <div id="autostart-box" class="updater-box hidden">
+          <div>
+            <strong>Start with Windows</strong>
+            <p class="subtitle-sm">Run quietly in the system tray at login so StreamFetch is always ready at <code>127.0.0.1:8765</code>.</p>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="set-autostart" />
+            <span>Enabled</span>
+          </label>
+        </div>
+
         <div class="updater-box">
           <div>
             <strong>Extractor Engine (yt-dlp)</strong>
-            <p class="subtitle-sm">Keep yt-dlp updated if YouTube, TikTok, or Facebook change their video player.</p>
+            <p id="updater-desc" class="subtitle-sm">Keep yt-dlp updated if YouTube, TikTok, or Facebook change their video player.</p>
           </div>
           <button type="button" id="btn-update-ytdlp" class="btn btn-secondary btn-sm">Update yt-dlp</button>
         </div>

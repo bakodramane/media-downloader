@@ -9,6 +9,11 @@ __pycache__/
 data/
 downloads/
 
+# PyInstaller build outputs
+build/
+dist/
+*.spec
+
 # OS / Editor
 .DS_Store
 Thumbs.db

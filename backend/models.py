@@ -127,3 +127,10 @@ class SystemStatus(BaseModel):
     ffmpeg_source: str
     yt_dlp_version: str
     output_dir: str
+    portable_mode: bool = False
+    autostart_supported: bool = False
+    autostart_enabled: bool = False
+
+
+class AutostartRequest(BaseModel):
+    enabled: bool

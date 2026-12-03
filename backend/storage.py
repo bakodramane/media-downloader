@@ -8,9 +8,10 @@ from pathlib import Path
 from typing import Optional
 
 from backend.models import DownloadJob, SettingsModel
+from backend.paths import get_app_dir, get_data_dir
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
+PROJECT_ROOT = get_app_dir()
+DEFAULT_DATA_DIR = get_data_dir()
 DEFAULT_DOWNLOADS_DIR = Path.home() / "Downloads" / "MediaDownloader"
 
 

@@ -18,7 +18,7 @@ from backend.models import (
     PlaylistEntry,
     SettingsModel,
 )
-from backend.storage import DEFAULT_DATA_DIR
+from backend.paths import get_bundled_ffmpeg_path, get_data_dir
 
 STANDARD_VIDEO_HEIGHTS = [2160, 1440, 1080, 720, 480, 360]
 AUDIO_PRESETS: list[MediaFormatPreset] = [
@@ -85,7 +85,11 @@ def get_yt_dlp_version() -> str:
 
 
 def resolve_ffmpeg() -> tuple[Optional[str], str]:
-    """Return (ffmpeg_executable_path, source) using system PATH or bundled imageio-ffmpeg."""
+    """Return (ffmpeg_executable_path, source) using bundled portable binary, PATH, or imageio-ffmpeg."""
+    portable_ffmpeg = get_bundled_ffmpeg_path()
+    if portable_ffmpeg.exists():
+        return str(portable_ffmpeg), "portable"
+
     system_ffmpeg = shutil.which("ffmpeg")
     if system_ffmpeg:
         return system_ffmpeg, "system"
@@ -95,7 +99,7 @@ def resolve_ffmpeg() -> tuple[Optional[str], str]:
 
         bundled_src = Path(imageio_ffmpeg.get_ffmpeg_exe())
         if bundled_src.exists():
-            bin_dir = DEFAULT_DATA_DIR / "bin"
+            bin_dir = get_data_dir() / "bin"
             bin_dir.mkdir(parents=True, exist_ok=True)
             exe_name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
             dest = bin_dir / exe_name

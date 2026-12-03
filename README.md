@@ -24,6 +24,20 @@ Double-click **`run.bat`** or run from PowerShell:
 
 The app starts locally at **`http://127.0.0.1:8765`** and opens automatically in your browser.
 
+## Portable Edition (Shareable & Always-Ready)
+
+Build a completely self-contained Windows portable package (no Python or FFmpeg install needed on the target PC):
+
+```powershell
+.\build_portable.ps1
+```
+
+This outputs:
+- `dist\StreamFetch-Portable\StreamFetch.exe` — Silent system-tray desktop app (no console window, single-instance safe, portable `data/` folder).
+- `dist\StreamFetch-Portable-Windows.zip` — Ready-to-share archive.
+
+**Use without launching each time:** Right-click the StreamFetch tray icon (or open **Settings** in the web UI) and turn on **Start with Windows**. Bookmark `http://127.0.0.1:8765` and StreamFetch will stay quietly ready whenever Windows starts.
+
 ## Manual Setup
 
 ```powershell

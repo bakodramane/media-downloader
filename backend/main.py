@@ -14,6 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.autostart import (
+    is_autostart_enabled,
+    is_autostart_supported,
+    set_autostart,
+)
 from backend.downloader import (
     get_yt_dlp_version,
     inspect_url,
@@ -21,6 +26,7 @@ from backend.downloader import (
     validate_url,
 )
 from backend.models import (
+    AutostartRequest,
     BatchDownloadRequest,
     DownloadJob,
     DownloadRequest,
@@ -29,10 +35,11 @@ from backend.models import (
     SettingsModel,
     SystemStatus,
 )
+from backend.paths import get_frontend_dir, is_frozen
 from backend.queue_manager import DownloadQueueManager, DownloadRunner
-from backend.storage import AppStorage, PROJECT_ROOT
+from backend.storage import AppStorage
 
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
+FRONTEND_DIR = get_frontend_dir()
 
 
 def _open_in_file_manager(target_path: Path, select_file: bool = False) -> None:
@@ -93,7 +100,30 @@ def create_app(
             ffmpeg_source=source,
             yt_dlp_version=get_yt_dlp_version(),
             output_dir=settings.output_dir,
+            portable_mode=is_frozen(),
+            autostart_supported=is_autostart_supported(),
+            autostart_enabled=is_autostart_enabled(),
         )
+
+    @app.post("/api/autostart")
+    async def api_set_autostart(req: AutostartRequest) -> dict[str, Any]:
+        if not is_autostart_supported():
+            raise HTTPException(
+                status_code=400,
+                detail="Auto-start with OS is only supported on Windows.",
+            )
+        try:
+            enabled = set_autostart(req.enabled)
+            return {
+                "autostart_enabled": enabled,
+                "message": (
+                    "StreamFetch will now start silently in the system tray when Windows boots."
+                    if enabled
+                    else "Removed StreamFetch from Windows startup."
+                ),
+            }
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Could not update startup setting: {exc}") from exc
 
     @app.post("/api/inspect", response_model=InspectResponse)
     async def api_inspect(req: InspectRequest) -> InspectResponse:
@@ -204,6 +234,16 @@ def create_app(
 
     @app.post("/api/update-ytdlp")
     async def api_update_ytdlp() -> dict[str, Any]:
+        if is_frozen():
+            return {
+                "status": "portable",
+                "message": (
+                    "You are running the standalone portable build (yt-dlp "
+                    f"{get_yt_dlp_version()}). Rebuild or download a newer portable release to update yt-dlp."
+                ),
+                "current_version": get_yt_dlp_version(),
+            }
+
         def _upgrade() -> tuple[int, str]:
             proc = subprocess.run(
                 [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"],
